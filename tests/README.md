@@ -1,7 +1,7 @@
 # B-ALSC Wire Tests
 
 Tests that drive the running advanced life safety controller over BACnet/IP from outside
-it, and fail when its Profile Function is removed (135-2024 L.5.1: "A B-ALSC device
+it, and fail when what a B-ALSC is for is removed (135-2024 L.5.1: "A B-ALSC device
 performs life safety alarm detection and control. It supports life safety objects and
 limited modification of its alarm and event reporting, including event distribution by
 another device. Also, the device supports scheduling of internal values and event
@@ -33,14 +33,14 @@ datagrams in 1000. An Error or Reject is an answer and is never retried.
 ## The setup
 
 ```
-Workstation (127.0.0.1, ephemeral UDP port)  - the Peer: a Python operator workstation,
+Workstation (127.0.0.1, ephemeral UDP port)  - the client: a Python operator workstation,
     |  BACnet/IP, unicast both ways             Device 389108 (announced with an I-Am)
 BACnetExampleBALSC  UDP --port               - Device 389008
     |  loopback test control channel, UDP --port + 1 (BALSC_SIMULATION_CONTROL_PORT)
-the SIMULATED smoke detector (main.cpp section 1b)
+the simulated smoke detector (main.cpp section 3)
 ```
 
-The Peer is `wiretest.Workstation`: a client that is also an event-notification
+The client is `wiretest.Workstation`: a client that is also an event-notification
 recipient. Notification Class 1 names it by **device instance** at start-up, so it
 sends the panel an I-Am and waits until `Device_Address_Binding` lists Device 389108.
 The **test control channel** (`simulation/SimulationControl.h`) plays the physical
@@ -50,14 +50,14 @@ world: `detector smoke`, `detector quiet`, `detector fault`.
 |---|---|
 | `alsc_setup.py` | This controller's numbers, starting it with the control channel, the requests the tests send. |
 | `discovery_test.py` | Every listed property reads; `Log_Buffer` is refused. |
-| `life_safety_test.py`, `fault_test.py` | B-LSC-CPP's two tests with this device's numbers: the life-safety scenario and the detector fault. |
+| `life_safety_test.py`, `fault_test.py` | The life-safety scenario and the detector fault. |
 | `event_log_test.py` | AE-EL-I-B: the alarm is logged, even when nobody hears it. |
 | `distribution_test.py` | Event distribution by another device. |
-| `schedule_test.py` | SCHED-I-B + DM-TS-B (B-AAC-CPP's test with this device's numbers). |
+| `schedule_test.py` | SCHED-I-B + DM-TS-B: the schedule on the clock TimeSynchronization sets. |
 
 ## `life_safety_test.py` and `fault_test.py`
 
-The same checks as B-LSC-CPP's (its `tests/README.md` lists them step by step):
+The life-safety scenario and the ways it fails, in order:
 smoke -> latched alarm -> ConfirmedEventNotifications to Device 389108 (and not to a
 stranger) -> GetEventInformation -> RESET refused while the smoke is there -> SILENCE
 -> AcknowledgeAlarm + ACK_NOTIFICATION -> the smoke clears, the latch holds -> RESET ->
@@ -71,7 +71,7 @@ listed; Zone_Members `[KNOWN GAP]`. And a detector fault -> Reliability
 2. **Control**: Record_Count 0; a detector fault and its repair happen and log nothing
    while `Enable` is FALSE.
 3. WriteProperty `Enable` TRUE -> SimpleACK; Record_Count grows (the log-status record).
-4. **Failure Mode - the recipient is unreachable**: Device 389108 is not bound (no
+4. **When it fails - the recipient is unreachable**: Device 389108 is not bound (no
    workstation announced). Smoke: the point still goes to `LIFE_SAFETY_ALARM` and
    GetEventInformation still lists it ...
 5. ... and the log holds it: Record_Count grows; ReadRange of `Log_Buffer` returns
@@ -148,7 +148,7 @@ Run 2026-10-16, stack `6.x` @ `64b2cfac5` (6.0.23), example v1.2.0:
 | Windows 11 | STATIC (stack `ReleaseLib` `x64` built with `STACK_OPTION_DM_LSO_LIFE_SAFETY_OPERATION`, VS 18, NMake) | 21 + 37 + 13 + 17 + 7 + 5 = 100/100, 2 known gaps - PASS x3 (one visible `[RETRY]` in runs 2 and 3) |
 | Linux (WSL Ubuntu 22.04) | SOURCE (g++) | 100/100, 2 known gaps - PASS x3, no `[RETRY]` |
 
-Every check was mutation-verified: each of 19 mutations of `main.cpp` (B-LSC-CPP's 13, plus
+Every check was mutation-verified: each of 19 mutations of `main.cpp` (13 to the life-safety rules, plus
 Recipient_List read-only, Event Log Enable read-only, ReadRange disabled, the Calendar date
 moved, the time sync not applied, the weekly transition moved) makes at least one check
 fail; the failure lines are in the commit message.

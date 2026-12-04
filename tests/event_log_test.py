@@ -7,15 +7,15 @@
 
 135-2024 L.5.1: "Logging of event notifications of the local device in an Event Log object"
 (AE-EL-I-B, K.2.21: "The B device collects the event notifications in an internal buffer";
-Log_Buffer is read with ReadRange, cl. 12.27.13). The Peer is a Python workstation that never
+Log_Buffer is read with ReadRange, cl. 12.27.13). The client is a Python workstation that never
 announces itself, so Notification Class 1's recipient (Device 389108) cannot be reached.
 
   1. Event Log 1's Enable at start-up: TRUE is what L.5.1 asks for; the stack starts it FALSE
-     and the customer interface cannot set it ([KNOWN GAP], stack #3301).
+     and the stack's API cannot set it ([KNOWN GAP], stack #3301).
   2. Control: with Enable FALSE, a detector fault and its repair log nothing (Record_Count 0).
   3. The workstation writes Enable TRUE -> SimpleACK, and Record_Count grows (the log-status
      record).
-  4. Smoke. Failure Mode - the recipient is unreachable (Device 389108 never announced itself):
+  4. Smoke. When it fails - the recipient is unreachable (Device 389108 never announced itself):
      the point still goes to LIFE_SAFETY_ALARM and GetEventInformation still lists it ...
   5. ... and the Event Log holds the alarm: ReadRange of Log_Buffer returns Record_Count
      records, among them the CHANGE_OF_LIFE_SAFETY notification from Device 389008 for Life
@@ -42,7 +42,7 @@ def run(workstation, args):
     # --- 1. Enable at start-up ----------------------------------------------------------
     enable = setup.read(workstation, args, setup.BEIGE, setup.PROPERTY_ENABLE)
     known_gap("Event Log 1 is enabled at start-up, logging without an operator's write first",
-              enable is True, f"stack #3301: Enable starts FALSE and the customer interface cannot set it (read {enable})")
+              enable is True, f"stack #3301: Enable starts FALSE and the stack's API cannot set it (read {enable})")
 
     # --- 2. Control: Enable FALSE logs nothing ---------------------------------------------
     count = setup.read(workstation, args, setup.BEIGE, setup.PROPERTY_RECORD_COUNT)
@@ -64,13 +64,13 @@ def run(workstation, args):
            f"read {enabled_count}")
 
     # --- 4. Smoke, and nobody to tell ---------------------------------------------------------
-    record("Failure Mode set-up: the recipient, Device 389108, is not bound (it never announced itself)",
+    record("Set-up for a failure: the recipient, Device 389108, is not bound (it never announced itself)",
            not setup.is_bound(workstation, args), "Device_Address_Binding")
     reply = setup.detector(args, "smoke")
-    record("SIMULATION: the detector sees smoke", reply == "ok", f"reply {reply!r}")
+    record("simulation: the detector sees smoke", reply == "ok", f"reply {reply!r}")
     in_alarm = wiretest.wait_until(
         lambda: setup.read(workstation, args, setup.AMBER, ALARM.PROPERTY_EVENT_STATE) == LIFE_SAFETY_ALARM, 3)
-    record("Failure Mode: with the recipient unreachable the point still goes to LIFE_SAFETY_ALARM", in_alarm)
+    record("When it fails: with the recipient unreachable the point still goes to LIFE_SAFETY_ALARM", in_alarm)
     summaries, _, answer = setup.get_event_information(workstation, args)
     entry = setup.summary_for(summaries, setup.AMBER)
     record("  ... and GetEventInformation still lists it, to-offnormal unacknowledged",

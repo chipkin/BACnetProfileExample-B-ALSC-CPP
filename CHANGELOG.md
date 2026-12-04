@@ -9,7 +9,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Updated to CAS BACnet Stack 6.x `83e04a2d` (6.1.2, 2026-12-02).
+- Updated to CAS BACnet Stack 6.x `83e04a2d` (6.1.2, 2026-12-02). Its
+  life-safety fixes (RESET_ALARM clears a latched point; a zone reports its
+  members in alarm or fault) are in the stack's own Life Safety Point/Zone
+  handling, which this example does not use, so they change nothing here;
+  Zone_Members (stack #2036) and Event Log Enable at start-up (stack #3301) are
+  still gaps. At 6.1.2 the stack's default build and the
+  `STACK_OPTION_PROFILE_B_ALSC` preset compile LifeSafetyOperation in;
+  `CMakeLists.txt` still defines it.
+- **README in the series order** (#9): "What is the B-ALSC profile?", the
+  device, the scenario (with what is simulated, and alarming, the Event Log and
+  the schedule under it), what the example supports (BIBBs, services, object
+  types), the rest, and a "Command-line options" table in Run. Verify step 3's
+  refused RESET is its own step.
+- **Links to the stack documentation on bacnetstack.com** (#9): the B-ALSC and
+  B-LSC profile pages, every BIBB in the table, building the examples and
+  presets (with what `STACK_OPTION_PROFILE_B_ALSC` leaves out), troubleshooting
+  and debug logging, the new-device checklist, object types, serving property
+  values, the property and service callbacks, the Network Port, the
+  `BACnetStack_Tick()` lifecycle, DeviceCommunicationControl, ReinitializeDevice,
+  COV and alarms, acting as a client and the device clock. The README's "What is
+  BACnet?" now points to the BACnet primer.
+- **The profile example table** links each profile to its bacnetstack.com page,
+  and names the stack issues blocked examples wait on without linking them.
+- **`main.cpp`** (#9): sections are numbered 1 to 11 by what they do (the old 1,
+  1b, 2, 2b-2d and 3), and are named after what they do in this profile, not the
+  example they came from. main() is about 110 lines: the setup steps are named
+  functions in section 10 (`RegisterCallbacks()`, `EnableServices()`,
+  `AddEventLog()`, `ConfigureLifeSafetyAlarming()`, ...) and the main loop's
+  work is `RestartIfDue()` and `HandleKey()`. The stack calls and their order
+  are unchanged. The property callback section is a short summary with a link,
+  and the DeviceCommunicationControl section says what an unset `errorCode`
+  sends at 6.1.2.
+- **Plain words, no internal material** (#9): feature tags (F-REINIT,
+  F-EVENTLOG, F-OUTPUTS, ...), "canonical" copy notes, pointers to other
+  repositories' files, history notes, internal stack file names, private stack
+  issue links, and undefined terms ("Peer", "Failure Mode", "Profile Function",
+  "BACnet Surface", "Simulation", "Stack Pin") are gone from the code, README,
+  TUTORIAL, PICS, `docs/objects.json`, TODO and the Wire Tests. Where the code
+  came from is in AGENTS.md. TODO.md lists only open items (the "Done in 1.2.0"
+  list is in the 1.2.0 entry below; the double-logged broadcast notification,
+  stack #3957, was fixed in the stack). `docs/plan.md` (a stub) is removed.
+
+### Fixed
+
+- `main.cpp` and the TUTORIAL pointed to files and a README heading that do not
+  exist (`docs/menu-keys.md`, `docs/colour-table.md`,
+  `docs/deferred-restart-adoption.md`, README "The scenario"); TODO.md pointed to
+  the series' `docs/GLOSSARY.md` (#9).
+- DeviceCommunicationControl and ReinitializeDevice share one password check
+  (`PasswordAccepted()`); DeviceCommunicationControl had its own loop.
+- The Network Port's `APDU_Length` branch in `GetPropertyUnsignedInteger` is
+  removed: the stack answers that property itself for a BACnet/IP port.
+- The TUTORIAL said a forgotten `Object_Name` reads "undefined" and a forgotten
+  `Units` errors; at 6.1.2 they read `"Object <type>,<instance>"` and no-units.
+- A failed `BACnetStack_UpdateValue` or start-up Who-Is now prints a warning
+  instead of being ignored.
 
 ## [1.3.1] - 2026-11-02
 
