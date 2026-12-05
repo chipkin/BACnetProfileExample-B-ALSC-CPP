@@ -107,9 +107,10 @@ def describe(answer):
     return answer.describe()
 
 
-def start_controller(args):
-    """The example, with its simulation test control channel on --port + 1."""
-    return wiretest.start(args.exe, ["--port", args.port], "controller",
+def start_controller(args, options=()):
+    """The example, with `options` added to its command line and its simulation test control
+    channel on --port + 1."""
+    return wiretest.start(args.exe, ["--port", args.port, *options], "controller",
                           environment={SIMULATION_CONTROL_VARIABLE: args.port + 1})
 
 

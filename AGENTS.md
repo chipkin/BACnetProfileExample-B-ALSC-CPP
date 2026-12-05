@@ -46,7 +46,7 @@ This repository is self-contained:
 - `TODO.md` - what B-ALSC requires but the stack's customer surface cannot yet
   do, and why. Keep it honest and current.
 - `tests/` + `wiretest/` - the Wire Tests (discovery, `configuration_test.py`,
-  life safety, fault, Event Log, distribution, schedule) and the series' shared harness
+  life safety, fault, Event Log, distribution, schedule, DCC) and the series' shared harness
   (vendored at 0.7.0; change it only as the series does, in every example).
   Every check must fail when its feature is removed: mutation-verify any change.
 - `submodules/cas-bacnet-stack/` - the **CAS BACnet Stack** as a git submodule
@@ -78,8 +78,8 @@ commands above.
 ## Run
 
 ```bash
-./build/BACnetExampleBALSC [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"]   # Linux/macOS
-.\build\Release\BACnetExampleBALSC.exe [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"]   # Windows
+./build/BACnetExampleBALSC [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"] [--dcc-password <string>] [--xml]   # Linux/macOS
+.\build\Release\BACnetExampleBALSC.exe [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"] [--dcc-password <string>] [--xml]   # Windows
 ```
 
 Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1
@@ -136,8 +136,9 @@ use the test control channel (README "Interactive commands").
   resolve `Present_Value`. Writes land via the `SetProperty*` callbacks (value)
   and `SetPropertyNull` (relinquish).
 - DeviceCommunicationControl (DM-DCC-B): the stack runs the enable/disable state
-  machine; the `DeviceCommunicationControl` callback just validates `DCC_PASSWORD`
-  and logs. The deprecated plain `disable` (1) is rejected by the stack at
+  machine; the `DeviceCommunicationControl` callback just validates the password
+  (`CASExampleHelper::PasswordMatches` against `g_dccPassword`, from
+  `--dcc-password`; ReinitializeDevice shares it) and logs. The deprecated plain `disable` (1) is rejected by the stack at
   Protocol_Revision >= 20 - only `enable` (0) and `disable-initiation` (2) apply.
 - ReinitializeDevice: never restart inside the
   callback - record a deadline (`CASExampleHelper::RequestRestart`), return true
@@ -160,9 +161,11 @@ python3 tests/run_wire_tests.py --exe build/BACnetExampleBALSC
 
 They cover discovery (every listed property reads), the life-safety scenario and
 each way it fails, the detector fault, the Event Log (ReadRange), the
-`Recipient_List` rewrite, and the schedule under TimeSynchronization. Not covered
-(do these by hand when you touch them): COV notifications, a silent recipient's
-retransmissions, UNSILENCE, DCC, ReinitializeDevice and the `s` key.
+`Recipient_List` rewrite, the schedule under TimeSynchronization, and the
+DCC / ReinitializeDevice password (`--dcc-password`). Not covered (do these by
+hand when you touch them): COV notifications, a silent recipient's
+retransmissions, UNSILENCE, a DCC disable-initiation silencing the alarms, a
+ReinitializeDevice restart and the `s` key.
 
 When you change behaviour, change its test and **mutation-verify** it: remove or
 break the feature, rebuild (check the binary's mtime changed), confirm the check

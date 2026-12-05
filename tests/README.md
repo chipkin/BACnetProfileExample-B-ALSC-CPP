@@ -54,6 +54,7 @@ world: `detector smoke`, `detector quiet`, `detector fault`.
 | `event_log_test.py` | AE-EL-I-B: the alarm is logged, even when nobody hears it. |
 | `distribution_test.py` | Event distribution by another device. |
 | `schedule_test.py` | SCHED-I-B + DM-TS-B: the schedule on the clock TimeSynchronization sets. |
+| `dcc_test.py` | DM-DCC-B + DM-RD-B: the `--dcc-password` password. |
 
 ## `life_safety_test.py` and `fault_test.py`
 
@@ -134,10 +135,23 @@ to be configurable (Object_Name must be unique across the internetwork).
    at start-up.
 3. **Limits**: an empty or a 256-byte `--deviceName` prints a warning and keeps
    the default; a 255-byte one is served whole.
-4. **`--help`** lists `--port`, `--deviceID`, `--deviceName` and `--xml`, and not
-   `--dcc-password` (the DeviceCommunicationControl / ReinitializeDevice password
-   is `DCC_PASSWORD` in `main.cpp`); with `--xml` the console shows each frame as
-   an XML block.
+4. **`--help`** lists `--port`, `--deviceID`, `--deviceName`, `--dcc-password` and
+   `--xml`; with `--xml` the console shows each frame as an XML block.
+
+## `dcc_test.py` - DeviceCommunicationControl and ReinitializeDevice, with a password
+
+The controller is started with `--dcc-password olive`.
+
+1. The console says a password is required, and does not show it.
+2. **When it fails**: DISABLE_INITIATION with a wrong password, and with none, and
+   ReinitializeDevice with a wrong password -> SECURITY / PASSWORD_FAILURE; the
+   deprecated DISABLE with the right password -> SERVICES / SERVICE_REQUEST_DENIED
+   (Protocol_Revision 30). The controller still answers a ReadProperty.
+3. DISABLE_INITIATION with the right password -> SimpleACK, and the console says so;
+   a ReadProperty and a Who-Is are still answered (cl. 16.1.2: it stops initiating,
+   not answering).
+4. ENABLE with the right password -> SimpleACK; the controller answers as before.
+5. Started without `--dcc-password`: ENABLE with no password -> SimpleACK.
 
 ## Results
 

@@ -7,7 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`--dcc-password <string>`** sets the DeviceCommunicationControl and
+  ReinitializeDevice password at start-up (default: none required), as every
+  example in the series does; the start-up banner says when one is set, never
+  what it is. It replaces the `DCC_PASSWORD` constant in `main.cpp`, and
+  `--help` lists it.
+- **`tests/dcc_test.py`** checks the password end to end: a wrong or missing
+  one is refused with SECURITY / PASSWORD_FAILURE (DCC and ReinitializeDevice),
+  the right one is accepted, and the controller keeps answering while
+  initiation is disabled.
+
 ### Changed
+
+- **The password check is the shared helper's.** DeviceCommunicationControl and
+  ReinitializeDevice call `CASExampleHelper::PasswordMatches()` (common/ 3.7.0);
+  the local `PasswordAccepted()` is gone.
+- The simulation's console lines start `Simulation:` (was `SIMULATION:`), as in
+  the rest of the series.
+- `tests/discovery_test.py` describes the three Network Port reads it checks
+  instead of citing tracker issue numbers.
+- README and its sample output name the `common/` helper 3.7.0.
 
 - Updated to CAS BACnet Stack 6.x `83e04a2d` (6.1.2, 2026-12-02). Its
   life-safety fixes (RESET_ALARM clears a latched point; a zone reports its

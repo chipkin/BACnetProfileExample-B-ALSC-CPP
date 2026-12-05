@@ -21,7 +21,7 @@ rewrite where the alarms go, and a **Schedule** drives an output on a clock
 
 > **Versions:** this document describes **example v1.3.1**, built and verified
 > against **CAS BACnet Stack 6.0.23 (`6.x` @ `1e7dffe2b`)**, at
-> **Protocol_Revision 30**, with the vendored `common/` helper at **v3.6.1**
+> **Protocol_Revision 30**, with the vendored `common/` helper at **v3.7.0**
 > and `wiretest/` at **v0.7.0**. Running the example prints the first three -
 > if what it prints disagrees with this line, trust the program and check
 > `CHANGELOG.md`.
@@ -325,7 +325,7 @@ Expected output (captured from a real build, here with `--port 48068`):
 ```
 BACnet B-ALSC (Advanced Life Safety Controller) Example - C++ v1.3.1
 CAS BACnet Stack version: 6.0.23.0
-Common helper (common/) version: 3.6.1
+Common helper (common/) version: 3.7.0
 FYI: Listening for BACnet/IP on UDP port 48068 (Network Port 1).
 TX 21 bytes to 192.168.3.255:48068 (broadcast) (Network Port 1) - Unconfirmed: I-Am
 TX 8 bytes to 192.168.3.255:48068 (broadcast) (Network Port 1) - Unconfirmed: Who-Is
@@ -361,12 +361,10 @@ firewall. To use a different port, pass `--port` (see below).
 | `--port <n>` | `47808` | UDP port to listen on (BACnet/IP). |
 | `--deviceID <n>` | `389008` | The device's BACnet instance number (BACnet requires this to be configurable). |
 | `--deviceName <text>` | `Chipkin Example B-ALSC` | The Device object's `Object_Name`, 1..255 bytes, no control characters. It must be unique across the BACnet internetwork, so give every unit its own (BACnet requires it to be configurable, like the instance). An invalid value prints a warning and keeps the default. |
+| `--dcc-password <string>` | none | Require this password on DeviceCommunicationControl and ReinitializeDevice. Prints a `FYI: ... require a password` line at start-up (never the password). It crosses the wire in plaintext: a guard against accidents, not a security boundary. |
 | `--xml` | off | Print every received and sent BACnet message as an indented XML block instead of a one-line summary (very verbose; for protocol debugging). |
 | `--help`, `-h` | - | Show usage and exit. |
 | `--version` | - | Print the example, stack, and `common/` helper versions, then exit. |
-
-The DeviceCommunicationControl / ReinitializeDevice password is not an option:
-it is `DCC_PASSWORD` in `main.cpp` (empty, so any request is accepted).
 
 ### Interactive commands
 
@@ -440,6 +438,7 @@ check fails when the function it checks is removed (see `tests/README.md`).
 | `event_log_test.py` | With `Enable` FALSE nothing is logged; written TRUE, the alarm is logged (ReadRange) even though the recipient is unreachable, and GetEventInformation still lists it. Enable at start-up: `[KNOWN GAP]` (stack #3301). |
 | `distribution_test.py` | A second workstation rewrites `Recipient_List`; the next alarm reaches it and not the bound Device 389108. |
 | `schedule_test.py` | TimeSynchronization moves the device clock; Cream, Saffron and Chartreuse (`Priority_Array[8]`) follow: 5.0 / 75.0 / 20.0. |
+| `dcc_test.py` | Started with `--dcc-password`: DeviceCommunicationControl and ReinitializeDevice with a wrong or no password -> SECURITY / PASSWORD_FAILURE; the deprecated DISABLE refused; DISABLE_INITIATION and ENABLE with the right one SimpleACKed, the controller still answering. Without the option no password is required. |
 
 Run them all:
 
