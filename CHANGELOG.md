@@ -71,6 +71,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   came from is in AGENTS.md. TODO.md lists only open items (the "Done in 1.2.0"
   list is in the 1.2.0 entry below; the double-logged broadcast notification,
   stack #3957, was fixed in the stack). `docs/plan.md` (a stub) is removed.
+- Each service is enabled with its own `BACnetStack_SetServiceEnabled` call and
+  error message, as in the series template (B-SS-CPP), instead of a table and a
+  loop.
+- CI: the checkout no longer leaves the access token in `.git/config`
+  (`persist-credentials: false`). The Wire Tests step's comment no longer uses
+  internal terms.
 
 ### Fixed
 
@@ -86,6 +92,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Units` errors; at 6.1.2 they read `"Object <type>,<instance>"` and no-units.
 - A failed `BACnetStack_UpdateValue` or start-up Who-Is now prints a warning
   instead of being ignored.
+- **A time sync now moves the clock the stack reads.** `SetSystemTime` sets
+  common/'s device clock (`CASExampleHelper::SetClockOffsetSeconds`), which
+  common/ hands the stack as its system time, and Local_Date / Local_Time are
+  served from it (`GetDeviceTime()`). The example kept an offset of its own that
+  only Local_Date / Local_Time used, so after a sync the stack's own time stamps
+  and COV subscription lifetimes stayed on the host clock. (Schedules and
+  Calendars already followed the sync: they read Local_Date / Local_Time.)
 
 ## [1.3.1] - 2026-11-02
 
