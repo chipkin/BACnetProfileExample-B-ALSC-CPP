@@ -119,7 +119,7 @@
     "capturedAt": "2026-10-22T09:35:05.879Z",
     "readDeviceProperties": {
       "applicationSoftwareVersion": "1.3.1",
-      "firmwareRevision": "6.0.23.0",
+      "firmwareRevision": "6.1.2.0",
       "modelName": "CAS BACnet Stack Example - B-ALSC",
       "objectName": "Chipkin Example B-ALSC",
       "protocolRevision": 30,
@@ -139,7 +139,7 @@
   "identity": {
     "applicationSoftwareVersion": "1.3.1",
     "deviceInstance": 389008,
-    "firmwareRevision": "6.0.23.0",
+    "firmwareRevision": "6.1.2.0",
     "modelName": "CAS BACnet Stack Example - B-ALSC",
     "objectName": "Chipkin Example B-ALSC",
     "protocolRevision": 30,
