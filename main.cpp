@@ -169,7 +169,7 @@ using namespace CASBACnetStackExampleConstants;
 // 1. Configuration: the device's identity, its objects and their values
 // -----------------------------------------------------------------------------
 static const char* APP_NAME = "BACnet B-ALSC (Advanced Life Safety Controller) Example - C++";
-static const char* APP_VERSION = "1.4.0\";
+static const char* APP_VERSION = "1.4.0";
 
 // The device instance. BACnet requires this to be configurable, so it defaults
 // to 389008 and can be overridden on the command line with --deviceID.
