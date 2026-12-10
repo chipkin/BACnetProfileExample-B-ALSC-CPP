@@ -52,7 +52,7 @@ def run(first, second, args):
     # --- 4. The next alarm follows the list ----------------------------------------------------
     first_mark = first.mark()
     reply = setup.detector(args, "smoke")
-    record("SIMULATION: the detector sees smoke", reply == "ok", f"reply {reply!r}")
+    record("simulation: the detector sees smoke", reply == "ok", f"reply {reply!r}")
     redirected = second.wait_for_notification(
         setup.notification_from(setup.AMBER, ALARM.NOTIFY_TYPE_ALARM, LIFE_SAFETY_ALARM), setup.NOTIFICATION_WAIT)
     record("Workstation B receives the life-safety alarm, confirmed, for process 9",

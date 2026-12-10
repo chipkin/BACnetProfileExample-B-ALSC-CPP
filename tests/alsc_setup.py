@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: CC0-1.0
 # Public-domain example code (CC0) - see ../LICENSE.
-"""What B-ALSC's Profile Function Wire Tests share: this controller's numbers, and starting it.
+"""What the B-ALSC Wire Tests share: this controller's numbers, and starting it.
 
 The setup, all on one host:
 
-    Workstation (127.0.0.1, ephemeral UDP port) - the Peer: a Python operator workstation,
+    Workstation (127.0.0.1, ephemeral UDP port) - the client: a Python operator workstation,
         |  BACnet/IP, unicast both ways       Device 389108 (it announces itself with an I-Am)
     BACnetExampleBALSC   UDP --port   Device 389008
         |  loopback test control channel, UDP --port + 1 (BALSC_SIMULATION_CONTROL_PORT)
-    the SIMULATED smoke detector inside the example (main.cpp section 1b)
+    the simulated smoke detector inside the example (main.cpp section 3)
 
-The Peer plays the head-end on a real fire alarm system (a B-OWS): the panel's Notification
+The client plays the head-end on a real fire alarm system (a B-OWS): the panel's Notification
 Class 1 names it by device instance at start-up (another workstation may rewrite that list -
 "event distribution by another device", L.5.1), it receives the life-safety alarms, silences,
 acknowledges and resets them, reads the Event Log, and sets the panel's clock. The test control channel plays the physical world - smoke in front of the
@@ -107,9 +107,10 @@ def describe(answer):
     return answer.describe()
 
 
-def start_controller(args):
-    """The example, with its SIMULATION test control channel on --port + 1."""
-    return wiretest.start(args.exe, ["--port", args.port], "controller",
+def start_controller(args, options=()):
+    """The example, with `options` added to its command line and its simulation test control
+    channel on --port + 1."""
+    return wiretest.start(args.exe, ["--port", args.port, *options], "controller",
                           environment={SIMULATION_CONTROL_VARIABLE: args.port + 1})
 
 

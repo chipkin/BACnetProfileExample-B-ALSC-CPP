@@ -14,9 +14,9 @@ notifications go to an operator workstation; LifeSafetyOperation /
 AcknowledgeAlarm silence, acknowledge and reset it) plus B-ALSC's additions:
 Notification Class 1's `Recipient_List` is writable (event distribution by
 another device), Event Log 1 "Beige" logs every alarm (ReadRange), and Schedule 1
-"Saffron" + stack-held Calendar 1 "Cream" (B-AAC's canonical pattern) run on a
-device clock TimeSynchronization sets. Wire Tests against Python Peers prove each,
-with the Failure Modes. What the customer interface still cannot do (Zone's
+"Saffron" + stack-held Calendar 1 "Cream" run on a
+device clock TimeSynchronization sets. Wire Tests, acting as Python clients, prove
+each, and each way it fails. What the customer interface still cannot do (Zone's
 `Zone_Members`, stack #2036; Event Log enabled at start-up, stack #3301) is a
 `[KNOWN GAP]` in [TODO.md](TODO.md) and the Wire Tests - keep both honest and
 current. The top priority is that the code reads like a tutorial a customer can
@@ -26,9 +26,11 @@ learn from and copy-paste. Favour clarity over cleverness.
 
 This repository is self-contained:
 
-- `main.cpp` - the example device: B-LSC-CPP's main.cpp plus the B-ALSC
-  additions (keep the two diffable). Section 1b is the smoke-detector SIMULATION.
-- `simulation/` - the Wire Tests' loopback-only test control channel (SIMULATION,
+- `main.cpp` - the example device. Sections are numbered 1..11 by what they do;
+  section 3 is the smoke-detector simulation, and main() (section 11) calls the
+  setup steps of section 10 in order. Where the code came from is at the end of
+  this file.
+- `simulation/` - the Wire Tests' loopback-only test control channel (simulation,
   off unless `BALSC_SIMULATION_CONTROL_PORT` is set). Never a CLI option.
 - `common/` - the shared helper (vendored).
 - `README.md` - what this example is. Keep it short and about THIS example only.
@@ -44,7 +46,7 @@ This repository is self-contained:
 - `TODO.md` - what B-ALSC requires but the stack's customer surface cannot yet
   do, and why. Keep it honest and current.
 - `tests/` + `wiretest/` - the Wire Tests (discovery, `configuration_test.py`,
-  life safety, fault, Event Log, distribution, schedule) and the series' shared harness
+  life safety, fault, Event Log, distribution, schedule, DCC) and the series' shared harness
   (vendored at 0.7.0; change it only as the series does, in every example).
   Every check must fail when its feature is removed: mutation-verify any change.
 - `submodules/cas-bacnet-stack/` - the **CAS BACnet Stack** as a git submodule
@@ -76,8 +78,8 @@ commands above.
 ## Run
 
 ```bash
-./build/BACnetExampleBALSC [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"]   # Linux/macOS
-.\build\Release\BACnetExampleBALSC.exe [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"]   # Windows
+./build/BACnetExampleBALSC [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"] [--dcc-password <string>] [--xml]   # Linux/macOS
+.\build\Release\BACnetExampleBALSC.exe [--port 47808] [--deviceID 389008] [--deviceName "Chipkin Example B-ALSC"] [--dcc-password <string>] [--xml]   # Windows
 ```
 
 Interactive keys while running: `h` help, `q` quit, up/down nudge Analog Input 1
@@ -110,9 +112,10 @@ use the test control channel (README "Interactive commands").
   so the stack re-evaluates and fires the notification - the doc comment on that
   function is not decorative: "a host that never calls it will never generate an
   event notification."
-- LifeSafetyOperation: needs `STACK_OPTION_DM_LSO_LIFE_SAFETY_OPERATION` (the
-  stack's documented public toggle, defined in `CMakeLists.txt` for SOURCE builds;
-  a STATIC/DLL library must be built with it), plus
+- LifeSafetyOperation: needs `STACK_OPTION_DM_LSO_LIFE_SAFETY_OPERATION` (on in
+  the stack's default full build and the `STACK_OPTION_PROFILE_B_ALSC` preset at
+  6.3.0, and also defined in `CMakeLists.txt` for SOURCE builds; a STATIC/DLL
+  library must be built with it), plus
   `BACnetStack_RegisterCallbackLifeSafetyOperation` and the service enabled. The
   stack checks the named object exists; the callback decides whether the operation
   fits the object's current state (`OperationFits()`), refusing with
@@ -133,10 +136,11 @@ use the test control channel (README "Interactive commands").
   resolve `Present_Value`. Writes land via the `SetProperty*` callbacks (value)
   and `SetPropertyNull` (relinquish).
 - DeviceCommunicationControl (DM-DCC-B): the stack runs the enable/disable state
-  machine; the `DeviceCommunicationControl` callback just validates `DCC_PASSWORD`
-  and logs. The deprecated plain `disable` (1) is rejected by the stack at
+  machine; the `DeviceCommunicationControl` callback just validates the password
+  (`CASExampleHelper::PasswordMatches` against `g_dccPassword`, from
+  `--dcc-password`; ReinitializeDevice shares it) and logs. The deprecated plain `disable` (1) is rejected by the stack at
   Protocol_Revision >= 20 - only `enable` (0) and `disable-initiation` (2) apply.
-- ReinitializeDevice (F-REINIT, canonical here): never restart inside the
+- ReinitializeDevice: never restart inside the
   callback - record a deadline (`CASExampleHelper::RequestRestart`), return true
   so the `SimpleACK` ships on the next `BACnetStack_Tick()`, and perform the
   actual restart from the main loop once `RestartDue()` says the deadline passed.
@@ -156,16 +160,34 @@ python3 tests/run_wire_tests.py --exe build/BACnetExampleBALSC
 ```
 
 They cover discovery (every listed property reads), the life-safety scenario and
-its Failure Modes, the detector fault, the Event Log (ReadRange), the
-`Recipient_List` rewrite, and the schedule under TimeSynchronization. Not covered
-(do these by hand when you touch them): COV notifications, a silent recipient's
-retransmissions, UNSILENCE, DCC, ReinitializeDevice and the `s` key.
+each way it fails, the detector fault, the Event Log (ReadRange), the
+`Recipient_List` rewrite, the schedule under TimeSynchronization, and the
+DCC / ReinitializeDevice password (`--dcc-password`). Not covered (do these by
+hand when you touch them): COV notifications, a silent recipient's
+retransmissions, UNSILENCE, a DCC disable-initiation silencing the alarms, a
+ReinitializeDevice restart and the `s` key.
 
 When you change behaviour, change its test and **mutation-verify** it: remove or
 break the feature, rebuild (check the binary's mtime changed), confirm the check
 fails, restore. If you changed the objects or their properties, regenerate
 `docs/PICS.md` (`python tools/gen-objects-properties.py BACnetProfileExample-B-ALSC-CPP`
 from the series root) and confirm no row comes out flagged with ⚠.
+
+## Where the code came from
+
+Copy-source bookkeeping, kept here rather than in the customer-facing files
+(`main.cpp`, README, TUTORIAL, PICS): `main.cpp` started as B-LSC-CPP's main.cpp
+(the life-safety objects, the simulated detector, LifeSafetyOperation and
+AcknowledgeAlarm) plus the B-ALSC additions. The commandable outputs (the
+`Commandable` struct and the Set callbacks) are B-SA-CPP's pattern;
+DeviceCommunicationControl is B-ASC-CPP's; ReinitializeDevice with the deferred
+restart, the device clock and TimeSynchronization, and the Schedule + stack-held
+Calendar are B-AAC-CPP's (B-LSC-CPP was the series' copy source for the deferred
+restart). The Event Log (AE-EL-I-B) and the writable `Recipient_List` were added
+here, and B-AEC-CPP copied the Event Log from this repository. The `s` key was
+first claimed by B-AAC-CPP. Since the 2026-12 review main() is split into the
+section 10 setup functions, so it no longer diffs line for line against
+B-LSC-CPP's.
 
 ## Releasing
 

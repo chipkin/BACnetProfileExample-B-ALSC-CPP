@@ -7,6 +7,112 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
+### Added
+
+- **`--dcc-password <string>`** sets the DeviceCommunicationControl and
+  ReinitializeDevice password at start-up (default: none required), as every
+  example in the series does; the start-up banner says when one is set, never
+  what it is. It replaces the `DCC_PASSWORD` constant in `main.cpp`, and
+  `--help` lists it.
+- **`tests/dcc_test.py`** checks the password end to end: a wrong or missing
+  one is refused with SECURITY / PASSWORD_FAILURE (DCC and ReinitializeDevice),
+  the right one is accepted, and the controller keeps answering while
+  initiation is disabled.
+
+### Changed
+
+- **The password check is the shared helper's.** DeviceCommunicationControl and
+  ReinitializeDevice call `CASExampleHelper::PasswordMatches()` (common/ 3.7.0);
+  the local `PasswordAccepted()` is gone.
+- The simulation's console lines start `Simulation:` (was `SIMULATION:`), as in
+  the rest of the series.
+- `tests/discovery_test.py` describes the three Network Port reads it checks
+  instead of citing tracker issue numbers.
+- README and its sample output name the `common/` helper 3.7.0.
+
+- Updated to CAS BACnet Stack 6.x `343774c8` (6.3.0, 2026-12-09). The PICS
+  Firmware Revision is now 6.3.0.0, and the VeriBACnet project (device snapshot,
+  EPICS and IUT description) is re-captured from the 6.3.0 build. Its
+  life-safety fixes (RESET_ALARM clears a latched point; a zone reports its
+  members in alarm or fault) are in the stack's own Life Safety Point/Zone
+  handling, which this example does not use, so they change nothing here;
+  Zone_Members (stack #2036) and Event Log Enable at start-up (stack #3301) are
+  still gaps. At 6.1.2 the stack's default build and the
+  `STACK_OPTION_PROFILE_B_ALSC` preset compile LifeSafetyOperation in;
+  `CMakeLists.txt` still defines it.
+- **README in the series order** (#9): "What is the B-ALSC profile?", the
+  device, the scenario (with what is simulated, and alarming, the Event Log and
+  the schedule under it), what the example supports (BIBBs, services, object
+  types), the rest, and a "Command-line options" table in Run. Verify step 3's
+  refused RESET is its own step.
+- **Links to the stack documentation on bacnetstack.com** (#9): the B-ALSC and
+  B-LSC profile pages, every BIBB in the table, building the examples and
+  presets (with what `STACK_OPTION_PROFILE_B_ALSC` leaves out), troubleshooting
+  and debug logging, the new-device checklist, object types, serving property
+  values, the property and service callbacks, the Network Port, the
+  `BACnetStack_Tick()` lifecycle, DeviceCommunicationControl, ReinitializeDevice,
+  COV and alarms, acting as a client and the device clock. The README's "What is
+  BACnet?" now points to the BACnet primer.
+- **The profile example table** links each profile to its bacnetstack.com page,
+  and names the stack issues blocked examples wait on without linking them.
+- **`main.cpp`** (#9): sections are numbered 1 to 11 by what they do (the old 1,
+  1b, 2, 2b-2d and 3), and are named after what they do in this profile, not the
+  example they came from. main() is about 110 lines: the setup steps are named
+  functions in section 10 (`RegisterCallbacks()`, `EnableServices()`,
+  `AddEventLog()`, `ConfigureLifeSafetyAlarming()`, ...) and the main loop's
+  work is `RestartIfDue()` and `HandleKey()`. The stack calls and their order
+  are unchanged. The property callback section is a short summary with a link,
+  and the DeviceCommunicationControl section says what an unset `errorCode`
+  sends at 6.1.2.
+- **Plain words, no internal material** (#9): feature tags (F-REINIT,
+  F-EVENTLOG, F-OUTPUTS, ...), "canonical" copy notes, pointers to other
+  repositories' files, history notes, internal stack file names, private stack
+  issue links, and undefined terms ("Peer", "Failure Mode", "Profile Function",
+  "BACnet Surface", "Simulation", "Stack Pin") are gone from the code, README,
+  TUTORIAL, PICS, `docs/objects.json`, TODO and the Wire Tests. Where the code
+  came from is in AGENTS.md. TODO.md lists only open items (the "Done in 1.2.0"
+  list is in the 1.2.0 entry below; the double-logged broadcast notification,
+  stack #3957, was fixed in the stack). `docs/plan.md` (a stub) is removed.
+- Each service is enabled with its own `BACnetStack_SetServiceEnabled` call and
+  error message, as in the series template (B-SS-CPP), instead of a table and a
+  loop.
+- CI: the checkout no longer leaves the access token in `.git/config`
+  (`persist-credentials: false`). The Wire Tests step's comment no longer uses
+  internal terms.
+- docs/PICS.md gives Firmware Revision 6.1.2.0, the stack this example is built
+  on.
+
+### Fixed
+
+- `main.cpp` and the TUTORIAL pointed to files and a README heading that do not
+  exist (`docs/menu-keys.md`, `docs/colour-table.md`,
+  `docs/deferred-restart-adoption.md`, README "The scenario"); TODO.md pointed to
+  the series' `docs/GLOSSARY.md` (#9).
+- DeviceCommunicationControl and ReinitializeDevice share one password check
+  (`PasswordAccepted()`); DeviceCommunicationControl had its own loop.
+- The Network Port's `APDU_Length` branch in `GetPropertyUnsignedInteger` is
+  removed: the stack answers that property itself for a BACnet/IP port.
+- The TUTORIAL said a forgotten `Object_Name` reads "undefined" and a forgotten
+  `Units` errors; at 6.1.2 they read `"Object <type>,<instance>"` and no-units.
+- A failed `BACnetStack_UpdateValue` or start-up Who-Is now prints a warning
+  instead of being ignored.
+- **A time sync now moves the clock the stack reads.** `SetSystemTime` sets
+  common/'s device clock (`CASExampleHelper::SetClockOffsetSeconds`), which
+  common/ hands the stack as its system time, and Local_Date / Local_Time are
+  served from it (`GetDeviceTime()`). The example kept an offset of its own that
+  only Local_Date / Local_Time used, so after a sync the stack's own time stamps
+  and COV subscription lifetimes stayed on the host clock. (Schedules and
+  Calendars already followed the sync: they read Local_Date / Local_Time.)
+- **The VeriBACnet project matches this build again**, so its 7.1.1 and 7.1.3
+  pass (they failed). The device snapshot is re-captured; the EPICS and IUT
+  description give Firmware_Revision 6.1.2.0 (they had 6.0.23.0), and the EPICS
+  lists the Network Port's BBMD_Accept_FD_Registrations,
+  BBMD_Broadcast_Distribution_Table and BBMD_Foreign_Device_Table, which stack
+  6.1.2 lists on every BACnet/IP port it can make a BBMD (Table 12-71.3,
+  footnote 4).
+
 ## [1.3.1] - 2026-11-02
 
 Built on CAS BACnet Stack 6.x (`1e7dffe2b`).

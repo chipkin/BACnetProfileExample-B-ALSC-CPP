@@ -10,16 +10,14 @@ see [README.md](../README.md).
 > `CHANGE ALL OF THIS BEFORE YOU SHIP` block at the top of `main.cpp`. The
 > example has **not** been submitted for BTL certification.
 
-> **Status at stack `6.x` @ `1e7dffe2b`.** The example is Profile-functional:
+> **Status at stack `6.x` @ `1e7dffe2b`.** The example does what a B-ALSC is for:
 > a simulated smoke detector drives Life Safety Point 1 "Amber" and Life Safety
 > Zone 1 "Azure" to alarm, the alarms go confirmed to the recipients in
 > Notification Class 1's writable `Recipient_List`, Event Log 1 logs them, and
 > LifeSafetyOperation silences and resets them; Schedule 1 follows the device
 > clock - each proved by the Wire Tests. Still missing: Zone 1's `Zone_Members`
-> is always empty
-> ([chipkin/cas-bacnet-stack#2036](https://github.com/chipkin/cas-bacnet-stack/issues/2036)),
-> and Event Log 1 starts with `Enable` FALSE
-> ([chipkin/cas-bacnet-stack#3301](https://github.com/chipkin/cas-bacnet-stack/issues/3301)).
+> is always empty (stack #2036), and Event Log 1 starts with `Enable` FALSE
+> (stack #3301).
 > See [TODO.md](../TODO.md).
 
 ## 1. Product description
@@ -30,8 +28,8 @@ see [README.md](../README.md).
 | **Vendor Identifier** | 389 |
 | **Product Name** | CAS BACnet Stack Example - B-ALSC |
 | **Product Model Number** | CAS BACnet Stack Example - B-ALSC |
-| **Application Software Version** | 1.3.1 |
-| **Firmware Revision** | 6.0.23.0 (the CAS BACnet Stack version) |
+| **Application Software Version** | 1.4.0 |
+| **Firmware Revision** | 6.3.0.0 (the CAS BACnet Stack version) |
 | **BACnet Protocol Version** | 1 |
 | **BACnet Protocol Revision** | 30 |
 
@@ -142,8 +140,7 @@ and `APDU_Segment_Timeout`. Table 12-13 footnote 1: "These properties are
 required if, and shall be present only if, segmentation of any kind is
 supported" - they are not rows in section 11 because its generator lists only
 unconditionally required properties. `Max_APDU_Length_Accepted` is 1476 octets,
-the BACnet/IP maximum. (At the previous pin, `abd4cee1`, this example answered
-`no-segmentation`.)
+the BACnet/IP maximum.
 
 ## 6. Standard object types supported
 
@@ -158,8 +155,8 @@ No object is dynamically creatable or deletable.
 | Analog Output | 1 | Chartreuse | Present_Value | Commandable, 16-slot `Priority_Array`; also the Schedule write target. |
 | Binary Output | 1 | Fuchsia | Present_Value | Commandable, 16-slot `Priority_Array`. |
 | Multi-State Output | 1 | Indigo | Present_Value | Commandable, 16-slot `Priority_Array`. |
-| Life Safety Point | 1 | Amber | Mode | The smoke detector (Simulation input); latches alarm; CHANGE_OF_LIFE_SAFETY + FAULT_LIFE_SAFETY algorithms. |
-| Life Safety Zone | 1 | Azure | Mode | Rolls Amber up. `Zone_Members` reads as an empty list and cannot be set through the customer interface (TODO.md #1). |
+| Life Safety Point | 1 | Amber | Mode | The smoke detector (simulated input); latches alarm; CHANGE_OF_LIFE_SAFETY + FAULT_LIFE_SAFETY algorithms. |
+| Life Safety Zone | 1 | Azure | Mode | Rolls Amber up. `Zone_Members` reads as an empty list and cannot be set through the stack's API (TODO.md item 1). |
 | Notification Class | 1 | Crimson | Recipient_List | Routes Amber's/Azure's alarm notifications; Device 389108 at start-up. |
 | Event Log | 1 | Beige | Enable | Starts with `Enable` FALSE (stack #3301); once TRUE, logs every notification the device generates. `Log_Buffer` is ReadRange only. |
 | Schedule | 1 | Saffron | - | Drives Chartreuse at priority 8: Monday 08:00 75.0; Cream's dates 5.0; else 20.0. |
@@ -273,7 +270,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | State_Text *(optional, enabled)* | BACnetARRAY[N] of CharacterString | app | no |
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 
-### Analog Output 1 "Chartreuse" - F-OUTPUTS (canonical: B-SA). commandable; 16-slot Priority_Array, Relinquish_Default 20.0 C, served by GetPropertyReal. Present_Value, Priority_Array and Current_Command_Priority are resolved by the stack from the priority array. ALSO the SCHED-I-B write target - Schedule 1 (Saffron) writes it at priority 8
+### Analog Output 1 "Chartreuse" - commandable; 16-slot Priority_Array, Relinquish_Default 20.0 C, served by GetPropertyReal. Present_Value, Priority_Array and Current_Command_Priority are resolved by the stack from the priority array. ALSO the SCHED-I-B write target - Schedule 1 (Saffron) writes it at priority 8
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -290,7 +287,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 | Current_Command_Priority | BACnetOptionalUnsigned | stack | no |
 
-### Binary Output 1 "Fuchsia" - F-OUTPUTS. commandable; 16-slot Priority_Array, Relinquish_Default inactive, served by GetPropertyEnumerated
+### Binary Output 1 "Fuchsia" - commandable; 16-slot Priority_Array, Relinquish_Default inactive, served by GetPropertyEnumerated
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -307,7 +304,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 | Current_Command_Priority | BACnetOptionalUnsigned | stack | no |
 
-### Multi-state Output 1 "Indigo" - F-OUTPUTS. commandable; 16-slot Priority_Array, Relinquish_Default state 1 of 3, served by GetPropertyUnsignedInteger
+### Multi-state Output 1 "Indigo" - commandable; 16-slot Priority_Array, Relinquish_Default state 1 of 3, served by GetPropertyUnsignedInteger
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -324,7 +321,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 | Current_Command_Priority | BACnetOptionalUnsigned | stack | no |
 
-### Life Safety Point 1 "Amber" - The smoke detector. F-LIFESAFETY / F-ALARM-LS (canonical: B-LSC). Tracking_Value follows the SIMULATED detector (main.cpp section 1b: quiet(0) / alarm(2) / fault(3)); Present_Value LATCHES alarm until a LifeSafetyOperation RESET, which is refused (OBJECT / INVALID_OPERATION_IN_THIS_STATE) while the detector still sees smoke or when nothing is latched; a fault follows the detector and is not latched. Present_Value and Tracking_Value are read-only (Table 12-18). Silenced and Operation_Expected (SILENCE while sounding, RESET once silenced) follow LifeSafetyOperation. Reliability is served by the stack: this example's callback supplies the first stage (cl. 13.2.2.2, hardware - always no-fault-detected here) and the stack's FAULT_LIFE_SAFETY algorithm the second (MULTI_STATE_FAULT while Present_Value is fault). Mode is required-writable and accepted unconditionally (no customer-facing Accepted_Modes setter exists - see the file header); Accepted_Modes is therefore accepted at the stack's generic default. Event_State is NOT actually a stack default here - it is genuinely computed by the CHANGE_OF_LIFE_SAFETY and FAULT_LIFE_SAFETY algorithms this example arms; it is marked accepted only because the stack's generic property profile does not know an algorithm was armed (same convention as B-AAC's Diamond). Present_Value is also DS-COV-B subscribable
+### Life Safety Point 1 "Amber" - The smoke detector. Tracking_Value follows the simulated detector (main.cpp section 3: quiet(0) / alarm(2) / fault(3)); Present_Value LATCHES alarm until a LifeSafetyOperation RESET, which is refused (OBJECT / INVALID_OPERATION_IN_THIS_STATE) while the detector still sees smoke or when nothing is latched; a fault follows the detector and is not latched. Present_Value and Tracking_Value are read-only (Table 12-18). Silenced and Operation_Expected (SILENCE while sounding, RESET once silenced) follow LifeSafetyOperation. Reliability is served by the stack: this example's callback supplies the first stage (cl. 13.2.2.2, hardware - always no-fault-detected here) and the stack's FAULT_LIFE_SAFETY algorithm the second (MULTI_STATE_FAULT while Present_Value is fault). Mode is required-writable and accepted unconditionally (the stack's API has no Accepted_Modes setter - see the main.cpp file header); Accepted_Modes is therefore accepted at the stack's generic default. Present_Value is also DS-COV-B subscribable
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -343,7 +340,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Operation_Expected | BACnetLifeSafetyOperation | app | no |
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 
-### Life Safety Zone 1 "Azure" - The smoke detector's zone. F-LIFESAFETY / F-ALARM-LS. Rolls up Life Safety Point 1 (Amber): takes its detector reading, latches alarm the same way, and a LifeSafetyOperation addressed to the zone also operates Amber. Event_State is genuinely computed (the same two algorithms are armed on Azure), marked accepted for the same generator-limitation reason. Reliability as Amber's. Zone_Members (cl. 12.16.26, required, BACnetLIST of BACnetDeviceObjectReference) should list Amber but reads as an empty list at 1e7dffe2b: the stack serves it, but only the test-tool BACnetStackTestTool_SetLifeSafetyZoneMembers can fill it, and the series does not use the test-tool interface. [KNOWN GAP] in tests/life_safety_test.py; see TODO.md and stack #2036 (open)
+### Life Safety Zone 1 "Azure" - The smoke detector's zone. Rolls up Life Safety Point 1 (Amber): takes its detector reading, latches alarm the same way, and a LifeSafetyOperation addressed to the zone also operates Amber. Reliability as Amber's. Zone_Members (cl. 12.16.26, required, BACnetLIST of BACnetDeviceObjectReference) should list Amber but reads as an empty list: the stack serves it, and its API has no call that fills it. [KNOWN GAP] in tests/life_safety_test.py; see TODO.md item 1 (stack #2036)
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -363,7 +360,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Zone_Members | BACnetLIST of BACnetDeviceObjectReference | stack default, accepted (None known - a read fails with `unknown-property` or an empt) | no |
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 
-### Notification Class 1 "Crimson" - Priority, Ack_Required and Recipient_List are NOT stack DEFAULTS - they are genuinely populated, by BACnetStack_AddNotificationClassObject (Priority, Ack_Required) and BACnetStack_AddRecipientToNotificationClass (Recipient_List) at start-up. They are marked accepted only because the stack's generic per-type property profile does not know about this object-specific host-configuration API and so cannot credit them as stack-served. Routes Amber's and Azure's CHANGE_OF_LIFE_SAFETY / fault notifications, CONFIRMED; at start-up to one recipient named by DEVICE instance, 389108, the operator workstation (the stack resolves its address from its I-Am). Recipient_List is registered WRITABLE (BACnetStack_SetPropertyWritable): "limited modification of its alarm and event reporting, including event distribution by another device" (L.5.1); the stack decodes and stores a written list itself. tests/distribution_test.py redirects it
+### Notification Class 1 "Crimson" - Priority, Ack_Required and Recipient_List are NOT stack DEFAULTS - they are genuinely populated, by BACnetStack_AddNotificationClassObject (Priority, Ack_Required) and BACnetStack_AddRecipientToNotificationClass (Recipient_List) at start-up. Routes Amber's and Azure's CHANGE_OF_LIFE_SAFETY / fault notifications, CONFIRMED; at start-up to one recipient named by DEVICE instance, 389108, the operator workstation (the stack resolves its address from its I-Am). Recipient_List is registered WRITABLE (BACnetStack_SetPropertyWritable): "limited modification of its alarm and event reporting, including event distribution by another device" (L.5.1); the stack decodes and stores a written list itself. tests/distribution_test.py redirects it
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -375,7 +372,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Recipient_List | BACnetLIST of BACnetDestination | stack default, accepted (None known - a read fails with `unknown-property` or an empt) | yes |
 | Property_List | BACnetARRAY[N] of BACnetPropertyIdentifier | stack | no |
 
-### Event Log 1 "Beige" - F-EVENTLOG (canonical: this repository). AE-EL-I-B. Enable/Buffer_Size/Record_Count/Total_Record_Count/Stop_When_Full/Log_Buffer/Status_Flags/Object_Identifier/Object_Type/Property_List are NOT stack defaults in the generic sense - they are genuinely held and served by the stack's own Event Log engine (BACnetStack_AddEventLogObject), answered from stack storage BEFORE this file's Get*/Set* callbacks are ever consulted; marked accepted only because the stack's generic property profile does not know about this object-specific engine (Stop_When_Full reads FALSE: the buffer wraps). The stack captures every event notification the device itself generates - each life-safety alarm of Amber and Azure is logged once, even when its recipient is unreachable (tests/event_log_test.py reads them back with ReadRange). Enable starts FALSE and the customer interface cannot set it at creation (stack #3301, [KNOWN GAP]); it is writable, so an operator turns logging on. A ReadProperty of Log_Buffer is refused with PROPERTY / READ_ACCESS_DENIED (cl. 12.27.13). BACnetStack_InsertEventLogRecord is test-tool only; this example never fakes a record. Event_State is accepted at the stack's generic default (normal) - no intrinsic reporting is armed on Beige itself
+### Event Log 1 "Beige" - AE-EL-I-B. Enable/Buffer_Size/Record_Count/Total_Record_Count/Stop_When_Full/Log_Buffer/Status_Flags/Object_Identifier/Object_Type/Property_List are held and served by the stack's own Event Log engine (BACnetStack_AddEventLogObject), answered from stack storage before this file's Get/Set callbacks are consulted (Stop_When_Full reads FALSE: the buffer wraps). The stack captures every event notification the device itself generates - each life-safety alarm of Amber and Azure is logged once, even when its recipient is unreachable (tests/event_log_test.py reads them back with ReadRange). Enable starts FALSE and the stack's API cannot set it at creation (stack #3301, [KNOWN GAP]); it is writable, so an operator turns logging on. A ReadProperty of Log_Buffer is refused with PROPERTY / READ_ACCESS_DENIED (cl. 12.27.13). This example never writes a record itself. Event_State is accepted at the stack's generic default (normal) - no intrinsic reporting is armed on Beige itself
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|
@@ -392,7 +389,7 @@ Every object this example creates, and every REQUIRED property of each (per ANSI
 | Record_Count | Unsigned32 | stack default, accepted (Generic UnsignedInteger default: `0`) | no |
 | Total_Record_Count | Unsigned32 | stack default, accepted (Generic UnsignedInteger default: `0`) | no |
 
-### Schedule 1 "Saffron" - SCHED-I-B (B-AAC-CPP's canonical Saffron). Present_Value, Effective_Period, Schedule_Default, List_Of_Object_Property_References, Priority_For_Writing and Status_Flags are NOT stack DEFAULTS - they are genuinely held and served by the stack's Schedule engine (BACnetStack_AddScheduleObject plus the BACnetStack_SetSchedule*/AddSchedule* configuration calls in main.cpp); it writes Analog Output 1 (Chartreuse) Present_Value at priority 8. Present_Value, Effective_Period and Priority_For_Writing are marked accepted only because the stack's generic property profile does not know about the Schedule engine's own host-configuration API. One weekly transition (Monday 08:00) and one exception that references Calendar 1 Cream are seeded at start-up; the 's' key (common/ 2.1.0's DemoAdvance) adds a transition for right now so the change can be observed without waiting for the wall clock. The engine evaluates against the Device's Local_Date / Local_Time, which the app serves. A TimeSynchronization moves that device clock (tests/schedule_test.py)
+### Schedule 1 "Saffron" - SCHED-I-B. Present_Value, Effective_Period, Schedule_Default, List_Of_Object_Property_References, Priority_For_Writing and Status_Flags are NOT stack DEFAULTS - they are genuinely held and served by the stack's Schedule engine (BACnetStack_AddScheduleObject plus the BACnetStack_SetSchedule*/AddSchedule* configuration calls in main.cpp); it writes Analog Output 1 (Chartreuse) Present_Value at priority 8. One weekly transition (Monday 08:00) and one exception that references Calendar 1 Cream are seeded at start-up; the 's' key adds a transition for right now so the change can be observed without waiting for the wall clock. The engine evaluates against the Device's Local_Date / Local_Time, which the app serves. A TimeSynchronization moves that device clock (tests/schedule_test.py)
 
 | Property | Datatype | Served by | Writable |
 |---|---|---|:---:|

@@ -25,8 +25,8 @@ Log_Buffer "is not network accessible except through the use of the ReadRange se
 READ_ACCESS_DENIED (cl. 15.5.1.3.1). It is checked for exactly that error instead.
 
 The three reads named separately are the ones Explorer 4.23.2.0 found failing on
-Network Port 1 at stack 6.0.21 (reported against B-SS-CPP as issues #20, #21, #22;
-every example in the series serves the same Network Port).
+Network Port 1 at stack 6.0.21 (every example in the series serves the same
+Network Port).
 
 Exit code 0 = every check passed.
 """
@@ -106,13 +106,13 @@ NOT_IN_PROPERTY_LIST = [wiretest.PROPERTY_OBJECT_IDENTIFIER, wiretest.PROPERTY_O
                         PROPERTY_OBJECT_TYPE, wiretest.PROPERTY_PROPERTY_LIST]
 
 # Network Port properties Explorer could not read at stack 6.0.21 (cl. 12.56; numbers from
-# cl. 21 BACnetPropertyIdentifier), with the issue that reported each.
+# cl. 21 BACnetPropertyIdentifier).
 PROPERTY_IP_DNS_SERVER = 406
 PROPERTY_FD_BBMD_ADDRESS = 418
 PROPERTY_FD_SUBSCRIPTION_LIFETIME = 419
-EXPLORER_FAILURES = [(PROPERTY_IP_DNS_SERVER, "IP_DNS_Server", "#20"),
-                     (PROPERTY_FD_BBMD_ADDRESS, "FD_BBMD_Address", "#21"),
-                     (PROPERTY_FD_SUBSCRIPTION_LIFETIME, "FD_Subscription_Lifetime", "#22")]
+EXPLORER_FAILURES = [(PROPERTY_IP_DNS_SERVER, "IP_DNS_Server"),
+                     (PROPERTY_FD_BBMD_ADDRESS, "FD_BBMD_Address"),
+                     (PROPERTY_FD_SUBSCRIPTION_LIFETIME, "FD_Subscription_Lifetime")]
 
 OBJECT_TYPE_NAMES = {wiretest.OBJECT_TYPE_ANALOG_INPUT: "Analog Input",
                      wiretest.OBJECT_TYPE_ANALOG_OUTPUT: "Analog Output",
@@ -240,13 +240,13 @@ def main():
                    answer is not None and answer.error == expected,
                    "not in Property_List" if answer is None else outcome(answer))
 
-        # The three Explorer reported, by name - listed in Property_List and readable.
+        # The three Explorer could not read at 6.0.21, by name - listed in Property_List and readable.
         network_port_list = property_lists.get(NETWORK_PORT, [])
-        for property_identifier, name, issue in EXPLORER_FAILURES:
+        for property_identifier, name in EXPLORER_FAILURES:
             listed = property_identifier in network_port_list
             failure = unreadable.get((NETWORK_PORT, property_identifier))
-            record(f"Network Port 1 {name} ({property_identifier}): listed in Property_List and reads as a value "
-                   f"(issue {issue})", listed and failure is None,
+            record(f"Network Port 1 {name} ({property_identifier}): listed in Property_List and reads as a value",
+                   listed and failure is None,
                    "not in Property_List" if not listed else (failure or ""))
 
         database_revision = client.read_property(args.port, *DEVICE, PROPERTY_DATABASE_REVISION, timeout=2.0)
