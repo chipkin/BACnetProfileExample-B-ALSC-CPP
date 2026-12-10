@@ -19,8 +19,8 @@ rewrite where the alarms go, and a **Schedule** drives an output on a clock
 - **[tests/](tests/README.md)** - the [Wire Tests](#wire-tests) that check the
   scenario and each way it fails, from outside the example, over BACnet/IP.
 
-> **Versions:** this document describes **example v1.3.1**, built and verified
-> against **CAS BACnet Stack 6.0.23 (`6.x` @ `1e7dffe2b`)**, at
+> **Versions:** this document describes **example v1.4.0**, built and verified
+> against **CAS BACnet Stack 6.3.0 (`6.x` @ `343774c8d`)**, at
 > **Protocol_Revision 30**, with the vendored `common/` helper at **v3.7.0**
 > and `wiretest/` at **v0.7.0**. Running the example prints the first three -
 > if what it prints disagrees with this line, trust the program and check
@@ -323,8 +323,8 @@ advertise a service it cannot execute.
 Expected output (captured from a real build, here with `--port 48068`):
 
 ```
-BACnet B-ALSC (Advanced Life Safety Controller) Example - C++ v1.3.1
-CAS BACnet Stack version: 6.0.23.0
+BACnet B-ALSC (Advanced Life Safety Controller) Example - C++ v1.4.0
+CAS BACnet Stack version: 6.3.0.0
 Common helper (common/) version: 3.7.0
 FYI: Listening for BACnet/IP on UDP port 48068 (Network Port 1).
 TX 21 bytes to 192.168.3.255:48068 (broadcast) (Network Port 1) - Unconfirmed: I-Am
