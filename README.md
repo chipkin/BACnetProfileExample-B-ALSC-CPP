@@ -36,7 +36,7 @@ rewrite where the alarms go, and a **Schedule** drives an output on a clock
 >   cannot set it at creation (stack #3301), so an operator writes it TRUE
 >   before anything is logged.
 >
-> Both are still open at stack 6.1.2. The 6.1.2 life-safety fixes (RESET_ALARM
+> Both are still open at stack 6.3.0. The 6.1.2 life-safety fixes (RESET_ALARM
 > clears a latched point; a zone reports its members in alarm or fault) are in
 > the stack's own Life Safety Point/Zone handling, which this example does not
 > use: it keeps its own latch and zone roll-up (`main.cpp` section 2), so they

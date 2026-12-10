@@ -114,7 +114,7 @@ use the test control channel (README "Interactive commands").
   event notification."
 - LifeSafetyOperation: needs `STACK_OPTION_DM_LSO_LIFE_SAFETY_OPERATION` (on in
   the stack's default full build and the `STACK_OPTION_PROFILE_B_ALSC` preset at
-  6.1.2, and also defined in `CMakeLists.txt` for SOURCE builds; a STATIC/DLL
+  6.3.0, and also defined in `CMakeLists.txt` for SOURCE builds; a STATIC/DLL
   library must be built with it), plus
   `BACnetStack_RegisterCallbackLifeSafetyOperation` and the service enabled. The
   stack checks the named object exists; the callback decides whether the operation
