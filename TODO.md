@@ -1,6 +1,6 @@
 # TODO - B-ALSC known gaps
 
-At v1.4.0, CAS BACnet Stack `6.x` @ `343774c8d` (6.3.0). Re-check every entry
+At v1.4.0, CAS BACnet Stack `6.x` @ `1cafa459b` (6.4.0). Re-check every entry
 whenever the stack version changes.
 
 Everything B-ALSC requires works: the life-safety scenario, each way it fails,

@@ -20,7 +20,7 @@ rewrite where the alarms go, and a **Schedule** drives an output on a clock
   scenario and each way it fails, from outside the example, over BACnet/IP.
 
 > **Versions:** this document describes **example v1.4.0**, built and verified
-> against **CAS BACnet Stack 6.3.0 (`6.x` @ `343774c8d`)**, at
+> against **CAS BACnet Stack 6.4.0 (`6.x` @ `1cafa459b`)**, at
 > **Protocol_Revision 30**, with the vendored `common/` helper at **v3.7.0**
 > and `wiretest/` at **v0.7.0**. Running the example prints the first three -
 > if what it prints disagrees with this line, trust the program and check
@@ -36,7 +36,7 @@ rewrite where the alarms go, and a **Schedule** drives an output on a clock
 >   cannot set it at creation (stack #3301), so an operator writes it TRUE
 >   before anything is logged.
 >
-> Both are still open at stack 6.3.0. The 6.1.2 life-safety fixes (RESET_ALARM
+> Both are still open at stack 6.4.0. The 6.1.2 life-safety fixes (RESET_ALARM
 > clears a latched point; a zone reports its members in alarm or fault) are in
 > the stack's own Life Safety Point/Zone handling, which this example does not
 > use: it keeps its own latch and zone roll-up (`main.cpp` section 2), so they
@@ -324,7 +324,7 @@ Expected output (captured from a real build, here with `--port 48068`):
 
 ```
 BACnet B-ALSC (Advanced Life Safety Controller) Example - C++ v1.4.0
-CAS BACnet Stack version: 6.3.0.0
+CAS BACnet Stack version: 6.4.0.0
 Common helper (common/) version: 3.7.0
 FYI: Listening for BACnet/IP on UDP port 48068 (Network Port 1).
 TX 21 bytes to 192.168.3.255:48068 (broadcast) (Network Port 1) - Unconfirmed: I-Am
